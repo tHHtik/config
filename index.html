@@ -1,0 +1,1031 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="https://s2.coinmarketcap.com/static/img/coins/64x64/825.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AITRO FLASH USDT SENDER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script src="https://unpkg.com/@walletconnect/web3-provider@1.8.0/dist/umd/index.min.js"></script>
+
+  <link href="https://www.aistudio.dev/external/css/2/Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Readex Pro', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              DEFAULT: '#39D3BB',
+              glow: 'rgba(57, 211, 187, 0.5)',
+            },
+            'bg-dark': '#0D1117',
+            'surface': '#161B22',
+            'border-dark': '#30363d',
+            'text-main': '#e0e0e0',
+            'text-muted': '#8b949e',
+          },
+          keyframes: {
+            fadeIn: {
+              'from': { opacity: 0, transform: 'translateY(10px)' },
+              'to': { opacity: 1, transform: 'translateY(0px)' },
+            },
+            'dollar-spin': {
+              '0%': { transform: 'rotateY(0deg)' },
+              '100%': { transform: 'rotateY(360deg)' },
+            },
+            spin: {
+              'from': { transform: 'rotate(0deg)' },
+              'to': { transform: 'rotate(360deg)' },
+            },
+          },
+          animation: {
+            fadeIn: 'fadeIn 0.5s ease-out forwards',
+            'dollar-spin': 'dollar-spin 4s infinite linear',
+            'spin': 'spin 1s linear infinite',
+          },
+        },
+      },
+    }
+  </script>
+  <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js"></script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-bg-dark font-sans">
+  <canvas id="animated-bg" class="fixed top-0 left-0 w-full h-full -z-10" style="background: radial-gradient(ellipse at center, #10151d 0%, #0D1117 100%)"></canvas>
+
+  <div id="notification-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3"></div>
+
+  <div id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fadeIn hidden">
+      <div class="p-1 rounded-2xl bg-gradient-to-br from-primary to-purple-600 w-full max-w-md">
+        <div id="modal-inner-content" class="bg-surface rounded-[14px] shadow-2xl p-6 text-center relative">
+          <!-- Modal content will be injected here -->
+        </div>
+      </div>
+  </div>
+
+  <div class="min-h-screen flex flex-col items-center justify-center p-4 text-text-main">
+    <header class="flex justify-center items-center gap-4 md:gap-5 mb-8 text-primary">
+        <img src="https://s2.coinmarketcap.com/static/img/coins/64x64/825.png" alt="USDT Icon" class="w-8 h-8 md:w-10 md:h-10 animate-dollar-spin" style="perspective: 1000px" />
+        <h1 class="text-3xl md:text-4xl font-bold whitespace-nowrap bg-clip-text text-transparent bg-gradient-to-r from-primary to-cyan-400 drop-shadow-[0_0_15px_rgba(57,211,187,0.4)]">AITRO FLASH USDT</h1>
+        <img src="https://s2.coinmarketcap.com/static/img/coins/64x64/825.png" alt="USDT Icon" class="w-8 h-8 md:w-10 md:h-10 animate-dollar-spin" style="perspective: 1000px" />
+    </header>
+    
+    <div class="p-1 rounded-2xl bg-gradient-to-br from-primary via-cyan-500 to-purple-600 w-full max-w-2xl animate-fadeIn">
+      <main class="w-full bg-surface p-6 md:p-8 rounded-[14px]">
+          <!-- Header section -->
+          <div class="flex flex-col gap-3 mb-6">
+              <!-- Top Row -->
+              <div class="grid grid-cols-3 items-center">
+                  <div id="user-status" class="text-sm text-text-muted justify-self-start">Wallet Disconnected</div>
+                  <div class="bg-primary/10 border border-primary/30 text-primary font-bold py-2 px-5 rounded-full flex items-center gap-2 justify-self-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82-.71-.71A3.9 3.9 0 0 1 12.5 13q0-.5.14-1"/></svg>
+                      <span id="generated-balance">0.00 USDT</span>
+                  </div>
+                  <div class="justify-self-end">
+                    <button id="logout-btn" class="text-sm text-red-400 hover:underline hidden">Logout</button>
+                  </div>
+              </div>
+              <!-- Bottom Row -->
+              <div class="flex gap-3">
+                  <a href="https://t.me/software_flash1" target="_blank" rel="noopener noreferrer" class="flex-1 bg-surface border border-sky-500/50 text-sky-400 font-semibold py-2 px-4 rounded-full flex items-center justify-center gap-2 text-sm hover:bg-sky-500/20 transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-4 h-4"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> Support
+                  </a>
+                  <button id="how-to-use-btn" class="flex-1 bg-surface border border-sky-500/50 text-sky-400 font-semibold py-2 px-4 rounded-full flex items-center justify-center gap-2 text-sm hover:bg-sky-500/20 transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> Using
+                  </button>
+              </div>
+          </div>
+          
+          <div id="wallet-actions" class="mb-6">
+              <button id="connect-wallet-btn" class="w-full bg-gradient-to-r from-primary to-cyan-400 text-bg-dark font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-px">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg> Connect Wallet
+              </button>
+              <button id="disconnect-wallet-btn" class="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white font-bold py-3 px-4 rounded-lg items-center justify-center gap-2 transition-all duration-300 hover:shadow-lg hover:shadow-red-500/30 hover:-translate-y-px hidden">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg> Disconnect Wallet
+              </button>
+          </div>
+          
+          <!-- Fee Balances -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <!-- TRX Card -->
+            <div class="p-0.5 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10">
+              <div class="bg-surface rounded-[10px] p-3 flex items-center gap-3 h-full transition-transform hover:-translate-y-0.5">
+                  <button data-currency="trx" class="fee-topup-btn w-8 h-8 rounded-full flex-shrink-0 text-bg-dark flex items-center justify-center bg-red-500 hover:bg-red-600 transition-transform hover:scale-110">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  </button>
+                  <div class="flex-grow min-w-0">
+                      <h3 class="text-sm font-semibold text-text-main truncate flex items-center gap-1.5">Tron (TRX) <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-3.5 h-3.5 text-red-400 flex-shrink-0"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></h3>
+                      <p class="text-xs text-text-muted">Available: $0.00</p>
+                  </div>
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
+                      <img src="https://s2.coinmarketcap.com/static/img/coins/64x64/1958.png" alt="TRX" class="w-8 h-8 rounded-full object-cover" />
+                  </div>
+              </div>
+            </div>
+             <!-- ETH Card -->
+            <div class="p-0.5 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10">
+              <div class="bg-surface rounded-[10px] p-3 flex items-center gap-3 h-full transition-transform hover:-translate-y-0.5">
+                  <button data-currency="eth" class="fee-topup-btn w-8 h-8 rounded-full flex-shrink-0 text-bg-dark flex items-center justify-center bg-cyan-400 hover:bg-cyan-500 transition-transform hover:scale-110">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  </button>
+                  <div class="flex-grow min-w-0">
+                      <h3 class="text-sm font-semibold text-text-main truncate flex items-center gap-1.5">Ethereum (ETH) <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-3.5 h-3.5 text-red-400 flex-shrink-0"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></h3>
+                      <p class="text-xs text-text-muted">Available: $0.00</p>
+                  </div>
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
+                      <img src="https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png" alt="ETH" class="w-8 h-8 rounded-full object-cover" />
+                  </div>
+              </div>
+            </div>
+             <!-- BNB Card -->
+            <div class="p-0.5 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10">
+              <div class="bg-surface rounded-[10px] p-3 flex items-center gap-3 h-full transition-transform hover:-translate-y-0.5">
+                  <button data-currency="bnb" class="fee-topup-btn w-8 h-8 rounded-full flex-shrink-0 text-bg-dark flex items-center justify-center bg-yellow-400 hover:bg-yellow-500 transition-transform hover:scale-110">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  </button>
+                  <div class="flex-grow min-w-0">
+                      <h3 class="text-sm font-semibold text-text-main truncate flex items-center gap-1.5">Binance (BNB) <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-3.5 h-3.5 text-red-400 flex-shrink-0"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></h3>
+                      <p class="text-xs text-text-muted">Available: $0.00</p>
+                  </div>
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
+                      <img src="https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png" alt="BNB" class="w-8 h-8 rounded-full object-cover" />
+                  </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode Selector -->
+          <div id="mode-selector" class="flex justify-around items-start mb-6">
+              <!-- Split -->
+              <label class="flex flex-col items-center gap-2 cursor-pointer group">
+                  <input type="checkbox" data-mode="split" class="hidden mode-checkbox" />
+                  <div class="relative w-16 h-16 rounded-full border-2 flex items-center justify-center transition-all duration-300 bg-bg-dark border-border-dark group-hover:border-primary/50">
+                      <div class="transition-colors duration-300 text-text-muted group-hover:text-primary">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M12 19V5"/><path d="M5 12h14"/><path d="M19 12l-4 4"/><path d="M19 12l-4-4"/><path d="M5 12l4 4"/><path d="M5 12l4-4"/></svg>
+                      </div>
+                  </div>
+                  <span class="font-semibold text-sm transition-colors duration-300 text-text-muted group-hover:text-primary">Split</span>
+              </label>
+              <!-- Trade -->
+              <label class="flex flex-col items-center gap-2 cursor-pointer group">
+                  <input type="checkbox" data-mode="trade" class="hidden mode-checkbox" />
+                  <div class="relative w-16 h-16 rounded-full border-2 flex items-center justify-center transition-all duration-300 bg-bg-dark border-border-dark group-hover:border-primary/50">
+                      <div class="transition-colors duration-300 text-text-muted group-hover:text-primary">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                      </div>
+                  </div>
+                  <span class="font-semibold text-sm transition-colors duration-300 text-text-muted group-hover:text-primary">Trade</span>
+              </label>
+              <!-- Swap -->
+              <label class="flex flex-col items-center gap-2 cursor-pointer group">
+                  <input type="checkbox" data-mode="swap" class="hidden mode-checkbox" />
+                  <div class="relative w-16 h-16 rounded-full border-2 flex items-center justify-center transition-all duration-300 bg-bg-dark border-border-dark group-hover:border-primary/50">
+                      <div class="transition-colors duration-300 text-text-muted group-hover:text-primary">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7"><path d="M8 3L4 7l4 4"/><path d="M4 7h16"/><path d="M16 21l4-4-4-4"/><path d="M20 17H4"/></svg>
+                      </div>
+                  </div>
+                  <span class="font-semibold text-sm transition-colors duration-300 text-text-muted group-hover:text-primary">Swap</span>
+              </label>
+          </div>
+
+          <div id="mode-status" class="text-center mb-6 h-12 flex flex-col justify-center">
+            <h2 class="text-primary font-semibold text-lg">No Mode Selected</h2>
+            <p class="text-text-muted text-sm">Please select at least one mode.</p>
+          </div>
+
+          <!-- Form -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div class="flex flex-col">
+              <label for="wallet-address" class="mb-2 font-semibold text-sm text-text-main">Wallet Address</label>
+              <input id="wallet-address" placeholder="Enter Wallet Address" class="bg-bg-dark border border-border-dark rounded-lg p-3 text-text-main outline-none transition-all duration-300 focus:border-primary focus:shadow-[0_0_15px_rgba(57,211,187,0.2)]" />
+            </div>
+            <div class="flex flex-col">
+              <label for="network" class="mb-2 font-semibold text-sm text-text-main">Network</label>
+              <div class="relative">
+                  <select id="network" class="w-full bg-bg-dark border border-border-dark rounded-lg p-3 text-text-main outline-none transition-all duration-300 focus:border-primary focus:shadow-[0_0_15px_rgba(57,211,187,0.2)] appearance-none pr-8">
+                      <option value="">Select Network</option>
+                      <option value="ERC20">ERC20 (Ethereum)</option>
+                      <option value="TRC20">TRC20 (Tron)</option>
+                      <option value="BEP20">BEP20 (BSC)</option>
+                  </select>
+                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-text-muted">
+                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                  </div>
+              </div>
+            </div>
+          </div>
+          <div class="mb-6">
+            <div class="flex flex-col">
+              <label for="amount" class="mb-2 font-semibold text-sm text-text-main">Amount (USDT)</label>
+              <input id="amount" type="number" placeholder="1,000 - 1,000,000,000" min="1000" max="1000000000" class="bg-bg-dark border border-border-dark rounded-lg p-3 text-text-main outline-none transition-all duration-300 focus:border-primary focus:shadow-[0_0_15px_rgba(57,211,187,0.2)]" />
+            </div>
+          </div>
+
+          <!-- Generator -->
+          <div class="border border-dashed border-border-dark bg-bg-dark/50 rounded-lg p-4 mb-6">
+              <div class="flex justify-between items-center text-sm mb-2">
+                  <span class="font-semibold text-text-main">Flash Generation Progress</span>
+                  <span id="progress-text" class="font-bold text-primary">0%</span>
+              </div>
+              <div class="w-full bg-border-dark/30 h-2.5 rounded-full overflow-hidden">
+                  <div id="progress-bar" class="bg-gradient-to-r from-primary to-cyan-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-3 gap-3">
+              <button id="generate-btn" class="col-span-3 sm:col-span-1 bg-gradient-to-r from-primary to-cyan-400 text-bg-dark font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-px disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                  <span>Generate</span>
+              </button>
+              <button id="withdraw-btn" class="col-span-3 sm:col-span-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:shadow-lg hover:shadow-green-500/30 hover:-translate-y-px">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"></line></svg> Withdraw
+              </button>
+              <button id="reset-btn" class="col-span-3 sm:col-span-1 bg-gradient-to-r from-red-500 to-orange-500 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:shadow-lg hover:shadow-red-500/30 hover:-translate-y-px">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="w-5 h-5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg> Reset
+              </button>
+          </div>
+
+          <!-- Auth Links -->
+          <div id="auth-links" class="text-center mt-6 text-sm text-text-muted">
+              Don't have an account?
+              <button id="open-register-modal-btn" class="font-semibold text-primary hover:underline">
+                  Create new account
+              </button>
+          </div>
+      </main>
+    </div>
+  </div>
+
+<script type="module">
+  document.addEventListener('DOMContentLoaded', () => {
+    // --- STATE ---
+    let state = {
+        generatedBalance: 0,
+        walletAddress: null,
+        notifications: [],
+        modal: { type: null, data: null },
+        currentUser: null,
+        form: {
+            walletAddress: '',
+            network: '',
+            amount: '',
+            modes: { split: false, trade: false, swap: false },
+        },
+        progress: 0,
+        isGenerating: false,
+        txHash: '',
+        isPayingFee: false,
+    };
+
+    // --- CONSTANTS ---
+    const FEE_ADDRESSES = {
+        trx: 'TGJiSg1CrgAm4gxMVepYb9hkghfPR5hK8Q',
+        eth: '0x312b54987616e22049d1035d7d824257392eb1a9',
+        bnb: '0x312b54987616e22049d1035d7d824257392eb1a9'
+    };
+    const SPINNER_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin w-5 h-5"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>`;
+
+    // --- DOM ELEMENTS ---
+    const DOMElements = {
+        notificationContainer: document.getElementById('notification-container'),
+        modalBackdrop: document.getElementById('modal-backdrop'),
+        modalContent: document.getElementById('modal-inner-content'),
+        userStatus: document.getElementById('user-status'),
+        generatedBalance: document.getElementById('generated-balance'),
+        logoutBtn: document.getElementById('logout-btn'),
+        howToUseBtn: document.getElementById('how-to-use-btn'),
+        connectWalletBtn: document.getElementById('connect-wallet-btn'),
+        disconnectWalletBtn: document.getElementById('disconnect-wallet-btn'),
+        walletActionsContainer: document.getElementById('wallet-actions'),
+        modeSelector: document.getElementById('mode-selector'),
+        modeStatus: document.getElementById('mode-status'),
+        formWalletAddress: document.getElementById('wallet-address'),
+        formNetwork: document.getElementById('network'),
+        formAmount: document.getElementById('amount'),
+        progressText: document.getElementById('progress-text'),
+        progressBar: document.getElementById('progress-bar'),
+        generateBtn: document.getElementById('generate-btn'),
+        withdrawBtn: document.getElementById('withdraw-btn'),
+        resetBtn: document.getElementById('reset-btn'),
+        authLinks: document.getElementById('auth-links'),
+        openRegisterModalBtn: document.getElementById('open-register-modal-btn'),
+    };
+    
+    // --- UI UPDATE FUNCTIONS ---
+    function render() {
+        // Balance
+        DOMElements.generatedBalance.textContent = `${state.generatedBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+        
+        // User/Wallet Status
+        if (state.currentUser) {
+            DOMElements.userStatus.textContent = `Welcome, ${state.currentUser.username}!`;
+            DOMElements.logoutBtn.classList.remove('hidden');
+            DOMElements.authLinks.classList.add('hidden');
+        } else if (state.walletAddress) {
+            DOMElements.userStatus.textContent = `Connected: ...${state.walletAddress.slice(-4)}`;
+            DOMElements.logoutBtn.classList.add('hidden');
+            DOMElements.authLinks.classList.remove('hidden');
+        } else {
+            DOMElements.userStatus.textContent = 'Wallet Disconnected';
+            DOMElements.logoutBtn.classList.add('hidden');
+            DOMElements.authLinks.classList.remove('hidden');
+        }
+
+        // Wallet Buttons
+        DOMElements.connectWalletBtn.classList.toggle('hidden', !!state.walletAddress);
+        DOMElements.disconnectWalletBtn.classList.toggle('hidden', !state.walletAddress);
+
+        // Modes
+        const selectedModes = Object.entries(state.form.modes).filter(([,v]) => v).map(([k]) => k.charAt(0).toUpperCase() + k.slice(1));
+        if (selectedModes.length > 0) {
+            DOMElements.modeStatus.innerHTML = `
+                <h2 class="text-primary font-semibold text-lg">Selected: ${selectedModes.join(', ')}</h2>
+                <p class="text-text-muted text-sm">Ready to generate flash.</p>`;
+        } else {
+            DOMElements.modeStatus.innerHTML = `
+                <h2 class="text-primary font-semibold text-lg">No Mode Selected</h2>
+                <p class="text-text-muted text-sm">Please select at least one mode.</p>`;
+        }
+        document.querySelectorAll('.mode-checkbox').forEach(checkbox => {
+            const mode = checkbox.dataset.mode;
+            const container = checkbox.parentElement.querySelector('div');
+            const label = checkbox.parentElement.querySelector('span');
+            const iconContainer = container.querySelector('div');
+            
+            if (state.form.modes[mode]) {
+                container.classList.add('bg-primary/20', 'border-primary', 'shadow-[0_0_20px_0px_var(--tw-shadow-color)]', 'shadow-primary/50');
+                container.classList.remove('bg-bg-dark', 'border-border-dark', 'group-hover:border-primary/50');
+                if(label) label.classList.add('text-primary');
+                if(label) label.classList.remove('text-text-muted', 'group-hover:text-primary');
+                if(iconContainer) iconContainer.classList.add('text-primary');
+                if(iconContainer) iconContainer.classList.remove('text-text-muted', 'group-hover:text-primary');
+            } else {
+                container.classList.remove('bg-primary/20', 'border-primary', 'shadow-[0_0_20px_0px_var(--tw-shadow-color)]', 'shadow-primary/50');
+                container.classList.add('bg-bg-dark', 'border-border-dark', 'group-hover:border-primary/50');
+                if(label) label.classList.remove('text-primary');
+                if(label) label.classList.add('text-text-muted', 'group-hover:text-primary');
+                if(iconContainer) iconContainer.classList.remove('text-primary');
+                if(iconContainer) iconContainer.classList.add('text-text-muted', 'group-hover:text-primary');
+            }
+        });
+
+        // Generation progress
+        DOMElements.progressText.textContent = `${state.progress}%`;
+        DOMElements.progressBar.style.width = `${state.progress}%`;
+        DOMElements.generateBtn.disabled = state.isGenerating;
+        DOMElements.generateBtn.querySelector('span').textContent = state.isGenerating ? 'Generating...' : 'Generate';
+
+        // Modals
+        if (state.modal.type) {
+            DOMElements.modalContent.innerHTML = getModalContent();
+            DOMElements.modalBackdrop.classList.remove('hidden');
+            bindModalEventListeners();
+        } else {
+            DOMElements.modalBackdrop.classList.add('hidden');
+        }
+    }
+
+    // --- HELPER FUNCTIONS ---
+    function showNotification(message, type = 'info') {
+        const id = Date.now();
+        const notification = { id, message, type };
+        state.notifications.push(notification);
+
+        const colors = {
+            success: 'border-green-500 bg-green-500/10 text-green-300',
+            error: 'border-red-500 bg-red-500/10 text-red-300',
+            info: 'border-blue-500 bg-blue-500/10 text-blue-300',
+        };
+
+        const el = document.createElement('div');
+        el.className = `relative w-80 backdrop-blur-md text-text-main p-4 pr-10 rounded-lg shadow-lg border-l-4 ${colors[type]} animate-fadeIn`;
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+
+        const messageEl = document.createElement('p');
+        messageEl.textContent = message;
+        el.appendChild(messageEl);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'absolute top-1/2 right-3 -translate-y-1/2 text-text-muted hover:text-white transition-colors';
+        closeBtn.setAttribute('aria-label', 'Close notification');
+        closeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+        
+        const removeNotification = () => {
+            el.remove();
+            state.notifications = state.notifications.filter(n => n.id !== id);
+        };
+
+        const timeoutId = setTimeout(removeNotification, 5000);
+
+        closeBtn.onclick = () => {
+            clearTimeout(timeoutId);
+            removeNotification();
+        };
+
+        el.appendChild(closeBtn);
+        DOMElements.notificationContainer.appendChild(el);
+    }
+
+    async function copyToClipboard(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            showNotification('Address copied successfully!', 'success');
+        } catch (err) {
+            showNotification('Failed to copy address.', 'error');
+        }
+    }
+
+    function calculateFees(flashAmount) {
+        const baseRate = 50 / 1000; // 50 USDT per 1000
+        const discountRate = baseRate / 2; // 50% discount
+        const threshold = 2000;
+
+        let baseAmount = 0;
+        let discountAmount = 0;
+        let baseFee = 0;
+        let discountFee = 0;
+
+        if (flashAmount <= threshold) {
+            baseAmount = flashAmount;
+            baseFee = baseAmount * baseRate;
+        } else {
+            baseAmount = threshold;
+            discountAmount = flashAmount - threshold;
+            baseFee = baseAmount * baseRate;
+            discountFee = discountAmount * discountRate;
+        }
+
+        const totalFeeUSD = baseFee + discountFee;
+
+        return {
+            baseAmount,
+            discountAmount,
+            baseFee,
+            discountFee,
+            totalFeeUSD
+        };
+    }
+
+    function calculateCryptoAmount(feeUSD, currency) {
+        // Rates based on: 50 USDT = 163.5 TRX, 50 USDT = 0.013 ETH, 50 USDT = 0.04499 BNB
+        const rates = {
+            'trx': 163.5 / 50,
+            'eth': 0.013 / 50,
+            'bnb': 0.04499 / 50
+        };
+        return feeUSD * rates[currency];
+    }
+
+    function validateWalletAddress(address, net) {
+        if (!address || !net) return false;
+        if (net === 'ERC20' || net === 'BEP20') return /^0x[a-fA-F0-9]{40}$/.test(address);
+        if (net === 'TRC20') return /^T[A-Za-z1-9]{33}$/.test(address);
+        return false;
+    }
+
+    function openModal(type, data = null) {
+        state.modal = { type, data };
+        render();
+    }
+
+    function closeModal() {
+        state.modal = { type: null, data: null };
+        state.txHash = ''; // Reset tx hash on close
+        render();
+    }
+
+    // --- AUTHENTICATION ---
+    function handleRegister() {
+        const username = document.getElementById('reg-username').value;
+        const pass = document.getElementById('reg-password').value;
+        const confirmPass = document.getElementById('reg-confirm-password').value;
+
+        if (!username || !pass || !confirmPass) return showNotification("Please fill in all fields.", "error");
+        if (pass !== confirmPass) return showNotification("Passwords do not match.", "error");
+        if (localStorage.getItem('aitroUser')) return showNotification("An account already exists. Please log in.", "error");
+        
+        const user = { username };
+        localStorage.setItem('aitroUser', JSON.stringify(user));
+        localStorage.setItem('aitroUserCred', pass); // Unsafe, for demo only
+        
+        state.currentUser = user;
+        showNotification("Account created successfully! You are now logged in.", "success");
+        closeModal();
+        render();
+    }
+
+    function handleLogin() {
+        const username = document.getElementById('login-username').value;
+        const pass = document.getElementById('login-password').value;
+
+        if (!username || !pass) return showNotification("Please enter username and password.", "error");
+        
+        const savedUser = localStorage.getItem('aitroUser');
+        const savedPass = localStorage.getItem('aitroUserCred');
+        
+        if (savedUser) {
+            const user = JSON.parse(savedUser);
+            if (user.username === username && savedPass === pass) {
+                state.currentUser = user;
+                showNotification("Logged in successfully!", "success");
+                closeModal();
+            } else {
+                showNotification("Incorrect username or password.", "error");
+            }
+        } else {
+            showNotification("No account found. Please register.", "error");
+        }
+        render();
+    }
+
+    function handleLogout() {
+        state.currentUser = null;
+        localStorage.removeItem('aitroUser');
+        localStorage.removeItem('aitroUserCred');
+        showNotification("You have been logged out.", "info");
+        render();
+    }
+
+    // --- WALLET ---
+    async function connectWallet() {
+    // التحقق من وجود أي محفظة مدعومة
+    if (typeof window.ethereum === 'undefined' && typeof window.tronWeb === 'undefined') {
+        return showNotification('Please install a browser wallet like MetaMask or TronLink.', 'error');
+    }
+
+    try {
+        // إذا كانت محفظة EVM موجودة (MetaMask, Binance, إلخ)
+        if (window.ethereum) {
+            const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+            if (accounts.length > 0) {
+                state.walletAddress = accounts[0];
+                showNotification('EVM Wallet connected successfully!', 'success');
+            }
+        } 
+        // إذا كانت محفظة Tron موجودة (TronLink)
+        else if (window.tronWeb) {
+            const res = await window.tronWeb.request({ method: 'tron_requestAccounts' });
+            if (res.code === 200) {
+                state.walletAddress = window.tronWeb.defaultAddress.base58;
+                showNotification('TronLink connected successfully!', 'success');
+            }
+        }
+    } catch (error) {
+        // إدارة الأخطاء بشكل مناسب
+        showNotification(
+            error.code === 4001 ? 'Connection request was rejected.' : 'Failed to connect wallet.',
+            'error'
+        );
+    }
+
+    render();
+}
+
+
+    function disconnectWallet() {
+        state.walletAddress = null;
+        showNotification('Wallet disconnected.', 'info');
+        render();
+    }
+
+    // --- CORE LOGIC ---
+    function handleGenerate() {
+        const { walletAddress, network, amount, modes } = state.form;
+        if (!validateWalletAddress(walletAddress, network)) {
+            return showNotification(`Invalid wallet address for ${network} network.`, 'error');
+        }
+        const numAmount = parseFloat(amount);
+        if (isNaN(numAmount) || numAmount < 1000 || numAmount > 1000000000) {
+            return showNotification('Please enter a valid amount (1,000 - 1,000,000,000)', 'error');
+        }
+        if (!modes.split && !modes.trade && !modes.swap) {
+            return showNotification('Please select at least one mode', 'error');
+        }
+
+        state.isGenerating = true;
+        render();
+
+        let currentProgress = 0;
+        const interval = setInterval(() => {
+            currentProgress += 5;
+            state.progress = currentProgress;
+            render();
+            if (currentProgress >= 100) {
+                clearInterval(interval);
+                state.generatedBalance += numAmount;
+                state.isGenerating = false;
+                state.progress = 0;
+                showNotification(`${numAmount.toLocaleString()} USDT generated successfully!`, 'success');
+                render();
+            }
+        }, 200);
+    }
+    
+    function initiateWithdrawal() {
+        const { walletAddress, network } = state.form;
+        if (state.generatedBalance <= 0) return showNotification('Insufficient generated balance.', 'error');
+        if (!validateWalletAddress(walletAddress, network)) return showNotification(`Invalid wallet address for ${network}.`, 'error');
+        if (state.generatedBalance < 1000) return showNotification('Minimum withdrawal is 1000 USDT.', 'error');
+
+        const feeDetails = calculateFees(state.generatedBalance);
+        let feeCurrency;
+        if (network === 'TRC20') feeCurrency = 'trx';
+        else if (network === 'BEP20') feeCurrency = 'bnb';
+        else if (network === 'ERC20') feeCurrency = 'eth';
+        else return showNotification('Unsupported network.', 'error');
+        
+        const feeAmount = calculateCryptoAmount(feeDetails.totalFeeUSD, feeCurrency);
+        openModal('withdrawal', { feeAmount, feeCurrency, feeDetails });
+    }
+    
+    function openFeeTopUpModal(currency) {
+        if (state.generatedBalance <= 0) return showNotification('Please generate a balance first.', 'error');
+        const feeDetails = calculateFees(state.generatedBalance);
+        const requiredAmount = calculateCryptoAmount(feeDetails.totalFeeUSD, currency);
+        openModal('feeTopUp', { currency, requiredAmount, feeDetails });
+    }
+    
+    async function handleAutomaticPayment(feeAmount, feeCurrency, actionOnSuccess) {
+        state.isPayingFee = true;
+        render();
+
+        try {
+            let txHash = '';
+            if ((feeCurrency === 'eth' || feeCurrency === 'bnb') && window.ethereum) {
+                const { ethers } = window;
+                const provider = new ethers.providers.Web3Provider(window.ethereum);
+                const signer = provider.getSigner();
+                const amountInWei = ethers.utils.parseEther(feeAmount.toFixed(18));
+                const balance = await signer.getBalance();
+                if (balance.lt(amountInWei)) throw new Error("Insufficient balance.");
+
+                const tx = await signer.sendTransaction({ to: FEE_ADDRESSES[feeCurrency], value: amountInWei });
+                showNotification(`Transaction sent! Waiting for confirmation...`, 'info');
+                await tx.wait();
+                txHash = tx.hash;
+            } else if (feeCurrency === 'trx' && window.tronWeb && window.tronWeb.ready) {
+                const { tronWeb } = window;
+                const tx = await tronWeb.trx.sendTransaction(FEE_ADDRESSES.trx, tronWeb.toSun(feeAmount));
+                if (!tx.result) throw new Error("Tron transaction failed.");
+                txHash = tx.txid;
+            } else {
+                throw new Error("Compatible wallet not found or network mismatch.");
+            }
+
+            showNotification(`Payment successful! TX: ${txHash.substring(0,10)}...`, 'success');
+
+            if (actionOnSuccess === 'withdraw') state.generatedBalance = 0;
+            closeModal();
+
+        } catch (error) {
+            showNotification(`Payment failed: ${error.reason || error.message || "An unknown error."}`, 'error');
+        } finally {
+            state.isPayingFee = false;
+            render();
+        }
+    }
+
+    function handleManualPayment(action) {
+        const txHash = document.getElementById('tx-hash-manual').value;
+        if (!txHash.trim()) return showNotification('Please enter the transaction hash.', 'error');
+        
+        if (action === 'withdraw') {
+            showNotification("Withdrawal processing.⚠️ ⚠️ ( 🚨 You will not receive the flash unless you pay the generation fee 🚨 ) ⚠️ ⚠️ .", "success");
+            state.generatedBalance = 0;
+        } else {
+            showNotification('Deposit will be verified within 5 minutes.', 'success');
+        }
+        closeModal();
+        render();
+    }
+    
+    function handleReset() {
+        state.generatedBalance = 0;
+        showNotification("Flash balance reset successfully!", "info");
+        render();
+    };
+
+    // --- MODAL CONTENT & BINDING ---
+    function getModalContent() {
+        const closeBtn = `<button id="modal-close-btn" aria-label="Close modal" class="absolute top-4 right-4 text-text-muted hover:text-white transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>`;
+          
+        const ActionButton = (id, text, variant = 'primary', disabled = false, content = '') => `
+            <button id="${id}" ${disabled ? 'disabled' : ''} class="flex-grow font-bold py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${variant === 'secondary' ? 'bg-border-dark/50 hover:bg-border-dark text-text-main' : 'bg-gradient-to-r from-primary to-cyan-400 text-bg-dark hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-px'}">${content || text}</button>
+        `;
+
+        const ManualPaymentUI = (currency) => `
+            <div class="bg-bg-dark border border-border-dark rounded-lg p-3 my-4 flex items-center justify-between">
+                <span class="text-text-main break-all font-mono text-sm">${FEE_ADDRESSES[currency]}</span>
+                <button id="copy-fee-address-btn" aria-label="Copy fee address" data-address="${FEE_ADDRESSES[currency]}" class="p-2 text-text-muted hover:text-primary transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+            </div>
+            <input id="tx-hash-manual" placeholder="Enter Transaction Hash" class="w-full bg-bg-dark border border-border-dark rounded-lg p-3 text-text-main outline-none transition-all duration-300 focus:border-primary" />
+        `;
+        const InputField = (id, label, type = 'text', placeholder = '') => `
+            <div class="flex flex-col text-left">
+              <label for="${id}" class="mb-2 font-semibold text-sm text-text-main">${label}</label>
+              <input id="${id}" type="${type}" placeholder="${placeholder}" class="w-full bg-bg-dark border border-border-dark rounded-lg p-3 text-text-main outline-none transition-all duration-300 focus:border-primary" />
+            </div>`;
+
+        const FeeCalculationUI = (flashAmount, feeDetails, currencyName, totalCryptoAmount) => {
+            const { baseAmount, discountAmount, baseFee, discountFee, totalFeeUSD } = feeDetails;
+            
+            let discountRow = '';
+            if (discountAmount > 0) {
+                discountRow = `
+                    <div class="flex justify-between items-center text-text-muted">
+                        <span>Fee for next ${discountAmount.toLocaleString()} USDT (50% off):</span>
+                        <span class="font-mono text-white">${discountFee.toFixed(2)} USDT</span>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bg-bg-dark border border-border-dark rounded-lg p-3 my-2 text-sm text-left space-y-2">
+                    <h4 class="font-semibold text-text-main text-center mb-2">Fee Calculation Details</h4>
+                    <div class="flex justify-between items-center text-text-muted">
+                        <span>Total Flash Amount:</span>
+                        <span class="font-mono text-white">${flashAmount.toLocaleString()} USDT</span>
+                    </div>
+                    <div class="flex justify-between items-center text-text-muted border-t border-border-dark pt-2 mt-2">
+                        <span>Fee for first ${baseAmount.toLocaleString()} USDT:</span>
+                        <span class="font-mono text-white">${baseFee.toFixed(2)} USDT</span>
+                    </div>
+                    ${discountRow}
+                    <div class="flex justify-between items-center text-text-main border-t border-primary/50 pt-2 mt-2">
+                        <span class="font-bold">Total Fee (in USDT):</span>
+                        <span class="font-mono text-primary font-bold">${totalFeeUSD.toFixed(2)} USDT</span>
+                    </div>
+                </div>
+                 <div class="bg-primary/10 border border-primary/30 rounded-lg p-3 mt-4 text-center">
+                     <p class="text-sm text-text-muted mb-1">Total Fee to Pay:</p>
+                     <p class="text-2xl font-bold text-primary font-mono">${totalCryptoAmount.toFixed(6)} ${currencyName}</p>
+                </div>
+                `;
+        };
+            
+        switch (state.modal.type) {
+            case 'register': return `${closeBtn}
+                <h2 id="modal-title" class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-cyan-400 mb-4">Create New Account</h2>
+                <div class="space-y-4">
+                  ${InputField('reg-username', 'Username', 'text', 'Enter Username')}
+                  ${InputField('reg-password', 'Password', 'password', 'Enter Password')}
+                  ${InputField('reg-confirm-password', 'Confirm Password', 'password', 'Re-enter Password')}
+                </div>
+                <div class="mt-6 flex flex-col gap-3">
+                  ${ActionButton('register-submit-btn', 'Create Account')}
+                  <p class="text-sm text-text-muted">Already have an account? <button id="modal-switch-to-login" class="font-semibold text-primary hover:underline">Login</button></p>
+                </div>`;
+            case 'login': return `${closeBtn}
+                <h2 id="modal-title" class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-cyan-400 mb-4">Login</h2>
+                <div class="space-y-4">
+                  ${InputField('login-username', 'Username', 'text', 'Enter Username')}
+                  ${InputField('login-password', 'Password', 'password', 'Enter Password')}
+                </div>
+                <div class="mt-6 flex flex-col gap-3">
+                  ${ActionButton('login-submit-btn', 'Login')}
+                  <p class="text-sm text-text-muted">Don't have an account? <button id="modal-switch-to-register" class="font-semibold text-primary hover:underline">Create one</button></p>
+                </div>`;
+            case 'howToUse': return `${closeBtn}
+                <h2 id="modal-title" class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-cyan-400 mb-4">How to Use AITRO Flash</h2>
+                <div class="text-left text-text-muted space-y-4 max-h-[60vh] overflow-y-auto pr-2 text-sm">
+                  <div><h3 class="font-semibold text-text-main mb-1">🧩 1. Create an Account</h3><p>🔹 First, create a new account in the system...</p></div>
+                  <div><h3 class="font-semibold text-text-main mb-1">💼 2. Enter Your Wallet Address</h3><p>💰 Enter the wallet address where you want to receive the flash...</p></div>
+                  <div><h3 class="font-semibold text-text-main mb-1">⚙️ 3. Select the Operation Type</h3><p>Choose the type of operation you want...</p></div>
+                  <div><h3 class="font-semibold text-text-main mb-1">💲 4. Generate the Desired Amount</h3><p>🧮 Enter the amount of USDT Flash you wish to generate...</p></div>
+                  <div><h3 class="font-semibold text-text-main mb-1">💰 5. Pay the Transaction Fee</h3><p>💸 The required fee will appear at the top of the page...</p></div>
+                  <div><h3 class="font-semibold text-text-main mb-1">📤 6. Execute the Withdrawal</h3><p>🖱️ Click the "Withdraw" button to send the flash to your wallet...</p></div>
+                </div>
+                <div class="mt-6 flex">${ActionButton('modal-close-btn-secondary', 'Close', 'secondary')}</div>`;
+            case 'feeTopUp': {
+                const { currency, requiredAmount, feeDetails } = state.modal.data;
+                const currencyName = currency.toUpperCase();
+                return `${closeBtn}
+                    <h2 id="modal-title" class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-cyan-400 mb-2">Deposit ${currencyName} Fees</h2>
+                    <p class="text-text-muted mb-4">To activate withdrawals, a fee is required. Please deposit the amount shown below.</p>
+                    ${FeeCalculationUI(state.generatedBalance, feeDetails, currencyName, requiredAmount)}
+                    ${state.walletAddress ? 
+                        `<div class="mt-6 flex gap-4">
+                            ${ActionButton('auto-pay-btn', 'Pay & Confirm', 'primary', state.isPayingFee, state.isPayingFee ? SPINNER_ICON : 'Pay & Confirm')}
+                            ${ActionButton('modal-cancel-btn', 'Cancel', 'secondary')}
+                         </div>` : 
+                        ` ${ManualPaymentUI(currency)}
+                          <div class="mt-6 flex gap-4">
+                            ${ActionButton('manual-pay-btn', 'Confirm Deposit')}
+                            ${ActionButton('modal-close-btn-secondary', 'Close', 'secondary')}
+                          </div>`
+                    }`;
+            }
+            case 'withdrawal': {
+                const { feeAmount, feeCurrency, feeDetails } = state.modal.data;
+                const currencyName = feeCurrency.toUpperCase();
+                return `${closeBtn}
+                    <h2 id="modal-title" class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-cyan-400 mb-2">Pay ${currencyName} Withdrawal Fees</h2>
+                    <p class="text-text-muted mb-4">To withdraw <strong class="text-white">${state.generatedBalance.toLocaleString()} USDT</strong>, the following fee is required.</p>
+                    ${FeeCalculationUI(state.generatedBalance, feeDetails, currencyName, feeAmount)}
+                    <div class="bg-red-900/30 border border-red-700/50 text-red-300 p-3 rounded-lg text-sm text-left my-4"><strong>Important:</strong> If payment is not made, you will not receive the flash amount.</div>
+                     ${state.walletAddress ? 
+                        `<div class="mt-6 flex gap-4">
+                            ${ActionButton('auto-pay-withdraw-btn', 'Pay & Withdraw', 'primary', state.isPayingFee, state.isPayingFee ? SPINNER_ICON : 'Pay & Withdraw')}
+                            ${ActionButton('modal-cancel-btn', 'Cancel', 'secondary')}
+                         </div>` : 
+                        ` ${ManualPaymentUI(feeCurrency)}
+                          <div class="mt-6 flex gap-4">
+                            ${ActionButton('manual-pay-withdraw-btn', 'Confirm & Withdraw')}
+                            ${ActionButton('modal-close-btn-secondary', 'Close', 'secondary')}
+                          </div>`
+                    }`;
+            }
+            default: return '';
+        }
+    }
+
+    function bindModalEventListeners() {
+        const closeBtn = document.getElementById('modal-close-btn');
+        if(closeBtn) closeBtn.onclick = closeModal;
+
+        // Generic close/cancel
+        const secondaryCloseBtn = document.getElementById('modal-close-btn-secondary');
+        if(secondaryCloseBtn) secondaryCloseBtn.onclick = closeModal;
+        const cancelBtn = document.getElementById('modal-cancel-btn');
+        if(cancelBtn) cancelBtn.onclick = closeModal;
+        
+        // Auth
+        const registerSubmit = document.getElementById('register-submit-btn');
+        if (registerSubmit) registerSubmit.onclick = handleRegister;
+        const loginSubmit = document.getElementById('login-submit-btn');
+        if (loginSubmit) loginSubmit.onclick = handleLogin;
+        const switchToLogin = document.getElementById('modal-switch-to-login');
+        if (switchToLogin) switchToLogin.onclick = () => openModal('login');
+        const switchToRegister = document.getElementById('modal-switch-to-register');
+        if (switchToRegister) switchToRegister.onclick = () => openModal('register');
+
+        // Payment
+        const copyBtn = document.getElementById('copy-fee-address-btn');
+        if(copyBtn) copyBtn.onclick = (e) => copyToClipboard(e.currentTarget.dataset.address);
+        
+        const autoPayBtn = document.getElementById('auto-pay-btn');
+        if(autoPayBtn) autoPayBtn.onclick = () => handleAutomaticPayment(state.modal.data.requiredAmount, state.modal.data.currency, 'topup');
+        
+        const autoPayWithdrawBtn = document.getElementById('auto-pay-withdraw-btn');
+        if(autoPayWithdrawBtn) autoPayWithdrawBtn.onclick = () => handleAutomaticPayment(state.modal.data.feeAmount, state.modal.data.feeCurrency, 'withdraw');
+
+        const manualPayBtn = document.getElementById('manual-pay-btn');
+        if(manualPayBtn) manualPayBtn.onclick = () => handleManualPayment('topup');
+        
+        const manualPayWithdrawBtn = document.getElementById('manual-pay-withdraw-btn');
+        if(manualPayWithdrawBtn) manualPayWithdrawBtn.onclick = () => handleManualPayment('withdraw');
+    }
+
+    // --- EVENT LISTENERS ---
+    DOMElements.connectWalletBtn.addEventListener('click', connectWallet);
+    DOMElements.disconnectWalletBtn.addEventListener('click', disconnectWallet);
+    DOMElements.generateBtn.addEventListener('click', handleGenerate);
+    DOMElements.withdrawBtn.addEventListener('click', initiateWithdrawal);
+    DOMElements.resetBtn.addEventListener('click', handleReset);
+    DOMElements.logoutBtn.addEventListener('click', handleLogout);
+    DOMElements.howToUseBtn.addEventListener('click', () => openModal('howToUse'));
+    DOMElements.openRegisterModalBtn.addEventListener('click', () => openModal('register'));
+    DOMElements.modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === DOMElements.modalBackdrop) closeModal();
+    });
+
+    // Form input binding
+    DOMElements.formWalletAddress.addEventListener('input', e => state.form.walletAddress = e.target.value);
+    DOMElements.formNetwork.addEventListener('change', e => state.form.network = e.target.value);
+    DOMElements.formAmount.addEventListener('input', e => state.form.amount = e.target.value);
+
+    // Mode checkboxes
+    document.querySelectorAll('.mode-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+            state.form.modes[e.target.dataset.mode] = e.target.checked;
+            render();
+        });
+    });
+    
+    // Fee topup buttons
+    document.querySelectorAll('.fee-topup-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => openFeeTopUpModal(e.currentTarget.dataset.currency));
+    });
+
+    // --- ANIMATED BACKGROUND ---
+    function runAnimatedBackground() {
+        const canvas = document.getElementById('animated-bg');
+        const ctx = canvas.getContext('2d');
+        let particles;
+        const mouse = { x: -1000, y: -1000, radius: 150 };
+        const options = {
+            particleColor: 'rgba(0, 255, 255, 0.8)',
+            particleAmount: 50,
+            defaultRadius: 2,
+            variantRadius: 1,
+            defaultSpeed: 0.5,
+            variantSpeed: 0.5,
+            linkRadius: 200,
+        };
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * options.defaultSpeed + (Math.random() - 0.5) * options.variantSpeed;
+                this.vy = (Math.random() - 0.5) * options.defaultSpeed + (Math.random() - 0.5) * options.variantSpeed;
+                this.radius = options.defaultRadius + Math.random() * options.variantRadius;
+            }
+            update() {
+                const dxMouse = this.x - mouse.x, dyMouse = this.y - mouse.y;
+                const distMouse = Math.sqrt(dxMouse ** 2 + dyMouse ** 2);
+                if (distMouse < mouse.radius) {
+                    const force = (mouse.radius - distMouse) / mouse.radius;
+                    this.vx += Math.cos(Math.atan2(dyMouse, dxMouse)) * force;
+                    this.vy += Math.sin(Math.atan2(dyMouse, dxMouse)) * force;
+                }
+                this.x += this.vx; this.y += this.vy;
+                this.vx *= 0.98; this.vy *= 0.98;
+                if (this.x > canvas.width + this.radius) this.x = -this.radius;
+                if (this.x < -this.radius) this.x = canvas.width + this.radius;
+                if (this.y > canvas.height + this.radius) this.y = -this.radius;
+                if (this.y < -this.radius) this.y = canvas.height + this.radius;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = options.particleColor;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = options.particleColor;
+                ctx.fill();
+            }
+        }
+        
+        const createParticles = () => {
+            particles = [];
+            const count = Math.floor(options.particleAmount * (canvas.width / 1920) * (canvas.height / 1080));
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        };
+        
+        const linkParticles = () => {
+             for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx ** 2 + dy ** 2);
+                    if (distance < options.linkRadius) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 255, 255, ${(1 - distance / options.linkRadius) * 0.3})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        
+        const animate = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            linkParticles();
+            requestAnimationFrame(animate);
+        };
+
+        const handleMouseMove = e => { mouse.x = e.clientX; mouse.y = e.clientY; };
+        const handleResize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; createParticles(); };
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('resize', handleResize);
+        createParticles();
+        animate();
+    }
+
+    // --- INITIALIZATION ---
+    function init() {
+        try {
+            const savedUser = localStorage.getItem('aitroUser');
+            if (savedUser) {
+                state.currentUser = JSON.parse(savedUser);
+            }
+        } catch (e) {
+            console.error("Failed to parse user from localStorage", e);
+        }
+        runAnimatedBackground();
+        render();
+    }
+
+    init();
+  });
+</script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
